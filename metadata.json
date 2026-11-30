@@ -1,0 +1,6 @@
+{
+  "name": "APEX MX — Ultimate Motocross Simulator",
+  "description": "High-precision 3D motocross simulator with 10 manufacturers, 7 engine classes, full bike and rider customization, dynamic terrain deformation, national track atlas, and AI race engineer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

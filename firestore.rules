@@ -1,0 +1,179 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidBrand(brandId) {
+      return brandId in ['ktm', 'honda', 'yamaha', 'kawasaki', 'suzuki', 'husqvarna', 'gasgas', 'triumph', 'beta', 'tm'];
+    }
+
+    function isValidEngineClass(engineClass) {
+      return engineClass in ['50cc', '65cc', '85cc', '125cc_2t', '250cc_2t', '250cc_4t', '450cc_4t'];
+    }
+
+    function isValidWeather(weather) {
+      return weather in ['clear', 'overcast', 'rain', 'golden_hour'];
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'riderNumber', 'careerPoints', 'racesCompleted', 'wins', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'riderNumber', 'careerPoints', 'racesCompleted', 'wins', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 64
+        && (!('email' in data) || (data.email is string && data.email.size() <= 120))
+        && data.riderNumber is string && data.riderNumber.size() >= 1 && data.riderNumber.size() <= 3 && data.riderNumber.matches('^[0-9]{1,3}$')
+        && data.careerPoints is int && data.careerPoints >= 0 && data.careerPoints <= 1000000
+        && data.racesCompleted is int && data.racesCompleted >= 0 && data.racesCompleted <= 100000
+        && data.wins is int && data.wins >= 0 && data.wins <= 100000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBikeSetup(data, setupId, userId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'name', 'brandId', 'engineClass', 'plasticsColor',
+          'graphicsKit', 'exhaustType', 'rimColor', 'tireCompound',
+          'forkSpringRate', 'shockSpringRate', 'reboundDamping', 'compressionDamping',
+          'sprocketRatio', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'name', 'brandId', 'engineClass', 'plasticsColor',
+          'graphicsKit', 'exhaustType', 'rimColor', 'tireCompound',
+          'forkSpringRate', 'shockSpringRate', 'reboundDamping', 'compressionDamping',
+          'sprocketRatio', 'updatedAt'
+        ])
+        && data.id is string && data.id == setupId && isValidId(data.id)
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 48
+        && isValidBrand(data.brandId)
+        && isValidEngineClass(data.engineClass)
+        && data.plasticsColor is string && data.plasticsColor.size() == 7 && data.plasticsColor.matches('^#[0-9a-fA-F]{6}$')
+        && data.graphicsKit is string && data.graphicsKit.size() >= 1 && data.graphicsKit.size() <= 32
+        && data.exhaustType is string && data.exhaustType.size() >= 1 && data.exhaustType.size() <= 32
+        && data.rimColor is string && data.rimColor.size() == 7 && data.rimColor.matches('^#[0-9a-fA-F]{6}$')
+        && data.tireCompound in ['soft_sand', 'intermediate_loam', 'hardpack']
+        && (data.forkSpringRate is number) && data.forkSpringRate >= 0.5 && data.forkSpringRate <= 2.5
+        && (data.shockSpringRate is number) && data.shockSpringRate >= 0.5 && data.shockSpringRate <= 2.5
+        && (data.reboundDamping is number) && data.reboundDamping >= 0.3 && data.reboundDamping <= 2.5
+        && (data.compressionDamping is number) && data.compressionDamping >= 0.3 && data.compressionDamping <= 2.5
+        && (data.sprocketRatio is number) && data.sprocketRatio >= 0.7 && data.sprocketRatio <= 1.4
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCareerSession(data, sessionId, userId) {
+      return data.keys().hasAll(['id', 'ownerId', 'mode', 'trackId', 'position', 'totalLaps', 'bestLapMs', 'totalTimeMs', 'damagePercent', 'pointsEarned', 'createdAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'mode', 'trackId', 'position', 'totalLaps', 'bestLapMs', 'totalTimeMs', 'damagePercent', 'pointsEarned', 'createdAt'])
+        && data.id is string && data.id == sessionId && isValidId(data.id)
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.mode in ['career', 'championship', 'time_trial', 'practice', 'free_ride']
+        && data.trackId is string && data.trackId.size() >= 1 && data.trackId.size() <= 32 && isValidId(data.trackId)
+        && data.position is int && data.position >= 1 && data.position <= 20
+        && data.totalLaps is int && data.totalLaps >= 1 && data.totalLaps <= 30
+        && data.bestLapMs is int && data.bestLapMs >= 10000 && data.bestLapMs <= 3600000
+        && data.totalTimeMs is int && data.totalTimeMs >= 10000 && data.totalTimeMs <= 10800000
+        && (data.damagePercent is number) && data.damagePercent >= 0 && data.damagePercent <= 100
+        && data.pointsEarned is int && data.pointsEarned >= 0 && data.pointsEarned <= 100
+        && data.createdAt is timestamp;
+    }
+
+    function isValidLapRecord(data, recordId) {
+      return data.keys().hasAll(['id', 'userId', 'riderName', 'riderNumber', 'trackId', 'brandId', 'engineClass', 'lapTimeMs', 'weather', 'createdAt'])
+        && data.keys().hasOnly(['id', 'userId', 'riderName', 'riderNumber', 'trackId', 'brandId', 'engineClass', 'lapTimeMs', 'weather', 'createdAt'])
+        && data.id is string && data.id == recordId && isValidId(data.id)
+        && data.userId is string && data.userId == request.auth.uid && isValidId(data.userId)
+        && data.riderName is string && data.riderName.size() >= 1 && data.riderName.size() <= 48
+        && data.riderNumber is string && data.riderNumber.size() >= 1 && data.riderNumber.size() <= 3 && data.riderNumber.matches('^[0-9]{1,3}$')
+        && data.trackId is string && data.trackId.size() >= 1 && data.trackId.size() <= 32 && isValidId(data.trackId)
+        && isValidBrand(data.brandId)
+        && isValidEngineClass(data.engineClass)
+        && data.lapTimeMs is int && data.lapTimeMs >= 15000 && data.lapTimeMs <= 3600000
+        && isValidWeather(data.weather)
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId) && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'riderNumber', 'careerPoints', 'racesCompleted', 'wins', 'updatedAt']);
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /setups/{setupId} {
+        allow get: if isValidId(userId) && isValidId(setupId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(setupId) && isOwner(userId)
+          && isValidBikeSetup(incoming(), setupId, userId)
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId) && isValidId(setupId) && isOwner(userId)
+          && isValidBikeSetup(incoming(), setupId, userId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'brandId', 'engineClass', 'plasticsColor', 'graphicsKit',
+            'exhaustType', 'rimColor', 'tireCompound', 'forkSpringRate',
+            'shockSpringRate', 'reboundDamping', 'compressionDamping',
+            'sprocketRatio', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(setupId) && isOwner(userId);
+      }
+
+      match /career/{sessionId} {
+        allow get: if isValidId(userId) && isValidId(sessionId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(sessionId) && isOwner(userId)
+          && isValidCareerSession(incoming(), sessionId, userId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(sessionId) && isOwner(userId);
+      }
+    }
+
+    match /lapRecords/{recordId} {
+      allow get: if isValidId(recordId) && isSignedIn();
+      allow list: if isSignedIn() && resource.data.lapTimeMs >= 15000;
+      allow create: if isValidId(recordId) && isVerified()
+        && isValidLapRecord(incoming(), recordId)
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(recordId) && isVerified() && existing().userId == request.auth.uid;
+    }
+  }
+}

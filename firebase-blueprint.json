@@ -1,0 +1,260 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated rider profile and career progression.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the rider.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Rider display name.",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Rider email address (PII, owner-only).",
+          "maxLength": 120
+        },
+        "riderNumber": {
+          "type": "string",
+          "description": "1 to 3 digit race number.",
+          "minLength": 1,
+          "maxLength": 3,
+          "pattern": "^[0-9]{1,3}$"
+        },
+        "careerPoints": {
+          "type": "integer",
+          "description": "Total motocross championship points earned."
+        },
+        "racesCompleted": {
+          "type": "integer",
+          "description": "Total completed race events."
+        },
+        "wins": {
+          "type": "integer",
+          "description": "Total moto wins."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of profile creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile update."
+        }
+      },
+      "required": ["uid", "displayName", "riderNumber", "careerPoints", "racesCompleted", "wins", "createdAt", "updatedAt"]
+    },
+    "BikeSetup": {
+      "title": "BikeSetup",
+      "description": "Customized motorcycle and rider gear loadout plus suspension/engine tuning.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "brandId": {
+          "type": "string",
+          "enum": ["ktm", "honda", "yamaha", "kawasaki", "suzuki", "husqvarna", "gasgas", "triumph", "beta", "tm"]
+        },
+        "engineClass": {
+          "type": "string",
+          "enum": ["50cc", "65cc", "85cc", "125cc_2t", "250cc_2t", "250cc_4t", "450cc_4t"]
+        },
+        "plasticsColor": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "graphicsKit": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "exhaustType": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "rimColor": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "tireCompound": {
+          "type": "string",
+          "enum": ["soft_sand", "intermediate_loam", "hardpack"]
+        },
+        "forkSpringRate": {
+          "type": "number"
+        },
+        "shockSpringRate": {
+          "type": "number"
+        },
+        "reboundDamping": {
+          "type": "number"
+        },
+        "compressionDamping": {
+          "type": "number"
+        },
+        "sprocketRatio": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerId", "name", "brandId", "engineClass", "plasticsColor", "graphicsKit", "exhaustType", "rimColor", "tireCompound", "forkSpringRate", "shockSpringRate", "reboundDamping", "compressionDamping", "sprocketRatio", "updatedAt"]
+    },
+    "LapRecord": {
+      "title": "LapRecord",
+      "description": "Verified lap time entry for a track and engine class.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "riderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "riderNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3,
+          "pattern": "^[0-9]{1,3}$"
+        },
+        "trackId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "brandId": {
+          "type": "string",
+          "enum": ["ktm", "honda", "yamaha", "kawasaki", "suzuki", "husqvarna", "gasgas", "triumph", "beta", "tm"]
+        },
+        "engineClass": {
+          "type": "string",
+          "enum": ["50cc", "65cc", "85cc", "125cc_2t", "250cc_2t", "250cc_4t", "450cc_4t"]
+        },
+        "lapTimeMs": {
+          "type": "integer"
+        },
+        "weather": {
+          "type": "string",
+          "enum": ["clear", "overcast", "rain", "golden_hour"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "riderName", "riderNumber", "trackId", "brandId", "engineClass", "lapTimeMs", "weather", "createdAt"]
+    },
+    "CareerSession": {
+      "title": "CareerSession",
+      "description": "Completed race or time-trial session history for a rider.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["career", "championship", "time_trial", "practice", "free_ride"]
+        },
+        "trackId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "position": {
+          "type": "integer"
+        },
+        "totalLaps": {
+          "type": "integer"
+        },
+        "bestLapMs": {
+          "type": "integer"
+        },
+        "totalTimeMs": {
+          "type": "integer"
+        },
+        "damagePercent": {
+          "type": "number"
+        },
+        "pointsEarned": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerId", "mode", "trackId", "position", "totalLaps", "bestLapMs", "totalTimeMs", "damagePercent", "pointsEarned", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private rider profile and career progression stats."
+    },
+    "/users/{userId}/setups/{setupId}": {
+      "schema": { "$ref": "#/entities/BikeSetup" },
+      "description": "Saved custom motorcycle builds and suspension tunes owned by the user."
+    },
+    "/users/{userId}/career/{sessionId}": {
+      "schema": { "$ref": "#/entities/CareerSession" },
+      "description": "Completed race results and career history owned by the user."
+    },
+    "/lapRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/LapRecord" },
+      "description": "Public track leaderboard lap times with owner-restricted writes."
+    }
+  }
+}
